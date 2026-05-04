@@ -302,11 +302,11 @@ async function performSearch(page) {
       nav.style.gap = '8px';
 
       var select = document.createElement('select');
-      select.style.background = 'none';
+      select.style.background = 'transparent';
       select.style.border = '1px solid rgba(128,128,128,0.25)';
       select.style.borderRadius = '4px';
       select.style.padding = '2px 4px';
-      select.style.color = 'inherit';
+      select.style.color = getComputedStyle(metaEl).color;
       select.style.cursor = 'pointer';
       [25, 50, 100].forEach(function(s) {
         var opt = document.createElement('option');
