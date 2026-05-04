@@ -3,6 +3,7 @@ var TAGS_PER_ROW = 10;
 var HISTORY_KEY = 'tagSearchHistory_v2';
 var MAX_HISTORY = 20;
 var MAX_TAGS_PER_NOTE = 5;
+var MAX_RESULTS = 100;
 
 var allTags = [];
 var selectedTags = {};
@@ -266,7 +267,7 @@ async function performSearch() {
 
   try {
     var notes = await api.runOnBackend(function(searchStr) {
-      return api.searchForNotes(searchStr).map(function(n) {
+      return api.searchForNotes(searchStr).slice(0, MAX_RESULTS).map(function(n) {
         var attrs = n.getAttributes();
         var tags = attrs.filter(function(a) { return a.type === 'label'; }).map(function(a) {
           return { name: a.name, value: a.value || '' };
