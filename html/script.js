@@ -457,7 +457,7 @@ async function performSearch(page) {
             tagsEl.appendChild(tagEl);
           });
 
-          (function(el, allTags) {
+          (function(el, item, allTags) {
             el.addEventListener('mouseenter', function() {
               var tip = document.createElement('div');
               tip.className = 'note-tags-tooltip';
@@ -474,13 +474,13 @@ async function performSearch(page) {
                 })(t.name, t.value);
                 tip.appendChild(row);
               });
-              el.appendChild(tip);
+              item.appendChild(tip);
             });
             el.addEventListener('mouseleave', function() {
-              var tip = el.querySelector('.note-tags-tooltip');
+              var tip = item.querySelector('.note-tags-tooltip');
               if (tip) tip.remove();
             });
-          })(tagsEl, n.tags);
+          })(tagsEl, item, n.tags);
 
           item.appendChild(tagsEl);
         }

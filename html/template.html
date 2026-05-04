@@ -175,6 +175,7 @@
     margin: 1px 0;
     transition: background 0.12s;
     cursor: pointer;
+    position: relative;
   }
 
   #tag-search-app .note-item:hover {
@@ -202,13 +203,14 @@
     gap: 4px;
     flex-shrink: 0;
     max-width: var(--tags-width, 260px);
-    overflow: hidden;
-    position: relative;
   }
 
   #tag-search-app .note-resizer {
     flex-shrink: 0;
     width: 4px;
+    align-self: stretch;
+    border-left: 1px solid rgba(128,128,128,0.12);
+    border-right: 1px solid rgba(128,128,128,0.12);
     cursor: col-resize;
     user-select: none;
   }
