@@ -1,0 +1,12 @@
+{
+  // 标签搜索页面配置
+  "display": {
+    "rows": 2,           // 标签显示行数
+    "tagsPerRow": 10,    // 每行最多标签数
+    "showCount": true    // 是否显示标签使用次数
+  },
+  "search": {
+    "scope": "all",      // 搜索范围: "all" 或 "subtree:noteId"
+    "maxResults": 100    // 最大搜索结果数
+  }
+}
