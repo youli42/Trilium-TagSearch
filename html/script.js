@@ -8,6 +8,7 @@ var MAX_RESULTS = 100;
 var allTags = [];
 var selectedTags = {};
 var historyTags = [];
+var currentPage = 1;
 
 function tagKey(name, value) {
   return name + '\x00' + (value || '');
@@ -228,7 +229,13 @@ function renderSelectedTagsBar() {
   bar.appendChild(clearBtn);
 }
 
-async function performSearch() {
+async function performSearch(page) {
+  if (page !== undefined) {
+    currentPage = page;
+  } else {
+    currentPage = 1;
+  }
+
   var textQuery = document.getElementById('text-search').value.trim();
   var metaEl = document.getElementById('results-meta');
   var listEl = document.getElementById('results-list');
@@ -264,19 +271,71 @@ async function performSearch() {
   }
 
   var searchString = parts.join(' ');
+  var offset = (currentPage - 1) * MAX_RESULTS;
 
   try {
-    var notes = await api.runOnBackend(function(searchStr) {
-      return api.searchForNotes(searchStr).slice(0, MAX_RESULTS).map(function(n) {
+    var result = await api.runOnBackend(function(searchStr, limit, off) {
+      var all = api.searchForNotes(searchStr);
+      var total = all.length;
+      var pageNotes = all.slice(off, off + limit).map(function(n) {
         var attrs = n.getAttributes();
         var tags = attrs.filter(function(a) { return a.type === 'label'; }).map(function(a) {
           return { name: a.name, value: a.value || '' };
         });
         return { noteId: n.noteId, title: n.title, type: n.type, mime: n.mime, tags: tags };
       });
-    }, [searchString]);
+      return { total: total, notes: pageNotes };
+    }, [searchString, MAX_RESULTS, offset]);
 
-    metaEl.textContent = notes.length + ' 条结果';
+    var notes = result.notes;
+    var totalCount = result.total;
+    var totalPages = Math.ceil(totalCount / MAX_RESULTS);
+
+    metaEl.innerHTML = '';
+    if (totalPages <= 1) {
+      metaEl.textContent = notes.length + ' 条结果';
+    } else {
+      var nav = document.createElement('div');
+      nav.style.display = 'flex';
+      nav.style.alignItems = 'center';
+      nav.style.gap = '8px';
+
+      var info = document.createElement('span');
+      info.textContent = '第 ' + currentPage + '/' + totalPages + ' 页，共 ' + totalCount + ' 条';
+      nav.appendChild(info);
+
+      if (currentPage > 1) {
+        var prevBtn = document.createElement('button');
+        prevBtn.textContent = '‹ 上一页';
+        prevBtn.style.background = 'none';
+        prevBtn.style.border = '1px solid rgba(128,128,128,0.25)';
+        prevBtn.style.borderRadius = '4px';
+        prevBtn.style.padding = '2px 10px';
+        prevBtn.style.color = 'inherit';
+        prevBtn.style.cursor = 'pointer';
+        (function(p) {
+          prevBtn.addEventListener('click', function() { performSearch(p); });
+        })(currentPage - 1);
+        nav.appendChild(prevBtn);
+      }
+
+      if (currentPage < totalPages) {
+        var nextBtn = document.createElement('button');
+        nextBtn.textContent = '下一页 ›';
+        nextBtn.style.background = 'none';
+        nextBtn.style.border = '1px solid rgba(128,128,128,0.25)';
+        nextBtn.style.borderRadius = '4px';
+        nextBtn.style.padding = '2px 10px';
+        nextBtn.style.color = 'inherit';
+        nextBtn.style.cursor = 'pointer';
+        (function(p) {
+          nextBtn.addEventListener('click', function() { performSearch(p); });
+        })(currentPage + 1);
+        nav.appendChild(nextBtn);
+      }
+
+      metaEl.appendChild(nav);
+    }
 
     if (notes.length === 0) {
       listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>没有找到匹配的笔记</p></div>';
