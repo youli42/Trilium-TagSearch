@@ -525,7 +525,7 @@ function initResize() {
     if (newWidth < 60) newWidth = 60;
     if (newWidth > 500) newWidth = 500;
     var tags = resizerEl.nextElementSibling;
-    if (tags) tags.style.maxWidth = newWidth + 'px';
+    if (tags) tags.style.width = newWidth + 'px';
   });
 
   document.addEventListener('mouseup', function() {
