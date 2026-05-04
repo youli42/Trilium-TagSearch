@@ -3,7 +3,8 @@ var TAGS_PER_ROW = 10;
 var HISTORY_KEY = 'tagSearchHistory_v2';
 var MAX_HISTORY = 20;
 var MAX_TAGS_PER_NOTE = 5;
-var MAX_RESULTS = 100;
+var DEFAULT_PAGE_SIZE = 25;
+var pageSize = DEFAULT_PAGE_SIZE;
 
 var allTags = [];
 var selectedTags = {};
@@ -271,7 +272,7 @@ async function performSearch(page) {
   }
 
   var searchString = parts.join(' ');
-  var offset = (currentPage - 1) * MAX_RESULTS;
+  var offset = (currentPage - 1) * pageSize;
 
   try {
     var result = await api.runOnBackend(function(searchStr, limit, off) {
@@ -285,11 +286,11 @@ async function performSearch(page) {
         return { noteId: n.noteId, title: n.title, type: n.type, mime: n.mime, tags: tags };
       });
       return { total: total, notes: pageNotes };
-    }, [searchString, MAX_RESULTS, offset]);
+    }, [searchString, pageSize, offset]);
 
     var notes = result.notes;
     var totalCount = result.total;
-    var totalPages = Math.ceil(totalCount / MAX_RESULTS);
+    var totalPages = Math.ceil(totalCount / pageSize);
 
     metaEl.innerHTML = '';
     if (totalPages <= 1) {
@@ -299,6 +300,26 @@ async function performSearch(page) {
       nav.style.display = 'flex';
       nav.style.alignItems = 'center';
       nav.style.gap = '8px';
+
+      var select = document.createElement('select');
+      select.style.background = 'none';
+      select.style.border = '1px solid rgba(128,128,128,0.25)';
+      select.style.borderRadius = '4px';
+      select.style.padding = '2px 4px';
+      select.style.color = 'inherit';
+      select.style.cursor = 'pointer';
+      [25, 50, 100].forEach(function(s) {
+        var opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = '每页 ' + s;
+        if (s === pageSize) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener('change', function() {
+        pageSize = parseInt(this.value);
+        performSearch();
+      });
+      nav.appendChild(select);
 
       var info = document.createElement('span');
       info.textContent = '第 ' + currentPage + '/' + totalPages + ' 页，共 ' + totalCount + ' 条';
