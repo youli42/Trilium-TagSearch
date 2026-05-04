@@ -1,0 +1,310 @@
+var ROWS = 2;
+var TAGS_PER_ROW = 10;
+var HISTORY_KEY = 'tagSearchHistory_v2';
+var MAX_HISTORY = 20;
+
+var allTags = [];
+var selectedTags = {};
+var historyTags = [];
+
+function tagKey(name, value) {
+  return name + '\x00' + (value || '');
+}
+
+function parseTagKey(key) {
+  var idx = key.indexOf('\x00');
+  return { name: key.substring(0, idx), value: key.substring(idx + 1) || '' };
+}
+
+function formatTagDisplay(name, value) {
+  if (!value) return '#' + name;
+  return name + ':' + value;
+}
+
+function formatTagForSearch(name, value) {
+  if (!value) return '#' + name;
+  if (value.indexOf(' ') >= 0 || value.indexOf('"') >= 0 || value.indexOf('(') >= 0 || value.indexOf(')') >= 0) {
+    return '#' + name + '="' + value.replace(/"/g, '\\"') + '"';
+  }
+  return '#' + name + '=' + value;
+}
+
+function loadHistory() {
+  try {
+    var raw = localStorage.getItem(HISTORY_KEY);
+    if (raw) {
+      historyTags = JSON.parse(raw);
+      if (!Array.isArray(historyTags)) historyTags = [];
+    }
+  } catch (e) {
+    historyTags = [];
+  }
+}
+
+function saveHistory(selected) {
+  var existing = {};
+  var newHistory = [];
+
+  selected.forEach(function(s) {
+    var k = tagKey(s.name, s.value);
+    if (!existing[k]) {
+      existing[k] = true;
+      newHistory.push(s);
+    }
+  });
+
+  historyTags.forEach(function(h) {
+    var k = tagKey(h.name, h.value);
+    if (!existing[k]) {
+      existing[k] = true;
+      newHistory.push(h);
+    }
+  });
+
+  historyTags = newHistory.slice(0, MAX_HISTORY);
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(historyTags));
+  } catch (e) {}
+}
+
+function getIcon(type, mime) {
+  var icons = { text: '📝', code: '💻', file: '📄', image: '🖼️', search: '🔍', book: '📓', relationMap: '🔗', render: '🎨' };
+  if (mime && mime.indexOf('mermaid') >= 0) return '🔷';
+  if (type === 'code' && mime && mime.indexOf('javascript') >= 0) return '🟨';
+  if (type === 'code' && mime && mime.indexOf('html') >= 0) return '🌐';
+  return icons[type] || '📌';
+}
+
+async function loadAllTags() {
+  try {
+    allTags = await api.runAsyncOnBackendWithManualTransactionHandling(function() {
+      var rows = api.sql.getRows(
+        "SELECT attr.name, COALESCE(attr.value, '') as value, COUNT(*) as cnt " +
+        "FROM attributes attr " +
+        "WHERE attr.type = 'label' AND attr.isDeleted = 0 " +
+        "GROUP BY attr.name, attr.value " +
+        "ORDER BY cnt DESC"
+      );
+      return rows.map(function(r) {
+        return { name: r.name, value: r.value, count: r.cnt };
+      });
+    }, []);
+  } catch (e) {
+    console.error('Failed to load tags', e);
+    allTags = [];
+  }
+}
+
+function renderTags(filterText) {
+  var scored = allTags.map(function(t) {
+    var key = tagKey(t.name, t.value);
+    var score = t.count;
+    var hi = -1;
+    for (var j = 0; j < historyTags.length; j++) {
+      if (tagKey(historyTags[j].name, historyTags[j].value) === key) {
+        hi = j;
+        break;
+      }
+    }
+    if (hi >= 0) score += (MAX_HISTORY - hi) * 10;
+    return { name: t.name, value: t.value, count: t.count, score: score, key: key };
+  });
+
+  if (filterText) {
+    var ft = filterText.toLowerCase();
+    scored = scored.filter(function(t) {
+      return formatTagDisplay(t.name, t.value).toLowerCase().indexOf(ft) >= 0;
+    });
+  }
+
+  scored.sort(function(a, b) { return b.score - a.score || b.count - a.count; });
+
+  var visible = scored.slice(0, ROWS * TAGS_PER_ROW);
+
+  var rowsContainer = document.getElementById('tag-rows');
+  rowsContainer.innerHTML = '';
+
+  if (visible.length === 0) {
+    rowsContainer.innerHTML = '<div class="empty-tags">没有匹配的标签</div>';
+    return;
+  }
+
+  for (var r = 0; r < ROWS; r++) {
+    var row = document.createElement('div');
+    row.className = 'tag-row';
+    var start = r * TAGS_PER_ROW;
+    var end = Math.min(start + TAGS_PER_ROW, visible.length);
+    if (start >= visible.length) break;
+
+    for (var i = start; i < end; i++) {
+      var t = visible[i];
+      var chip = document.createElement('button');
+      chip.className = 'tag-chip';
+      if (selectedTags[t.key]) chip.classList.add('active');
+
+      var ns = document.createElement('span');
+      ns.className = 'tag-name';
+      ns.textContent = t.name;
+
+      var ss = document.createElement('span');
+      ss.className = 'tag-sep';
+      ss.textContent = t.value ? ':' : '';
+
+      var vs = document.createElement('span');
+      vs.className = 'tag-value';
+      vs.textContent = t.value || '';
+
+      chip.appendChild(ns);
+      chip.appendChild(ss);
+      chip.appendChild(vs);
+
+      if (t.count > 0) {
+        var cs = document.createElement('span');
+        cs.className = 'tag-count';
+        cs.textContent = t.count;
+        chip.appendChild(cs);
+      }
+
+      (function(n, v) {
+        chip.addEventListener('click', function() { toggleTag(n, v); });
+      })(t.name, t.value);
+
+      row.appendChild(chip);
+    }
+    rowsContainer.appendChild(row);
+  }
+}
+
+function toggleTag(name, value) {
+  var key = tagKey(name, value);
+  if (selectedTags[key]) {
+    delete selectedTags[key];
+  } else {
+    selectedTags[key] = true;
+  }
+  renderSelectedTagsBar();
+  renderTags(document.getElementById('tag-input').value);
+}
+
+function renderSelectedTagsBar() {
+  var bar = document.getElementById('selected-tags-bar');
+  bar.innerHTML = '';
+  var keys = Object.keys(selectedTags);
+  if (keys.length === 0) return;
+
+  keys.forEach(function(key) {
+    var p = parseTagKey(key);
+    var tag = document.createElement('span');
+    tag.className = 'selected-tag';
+    tag.appendChild(document.createTextNode(formatTagDisplay(p.name, p.value)));
+    var remove = document.createElement('span');
+    remove.className = 'remove-tag';
+    remove.textContent = '✕';
+    (function(n, v) {
+      remove.addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleTag(n, v);
+      });
+    })(p.name, p.value);
+    tag.appendChild(remove);
+    bar.appendChild(tag);
+  });
+}
+
+async function performSearch() {
+  var textQuery = document.getElementById('text-search').value.trim();
+  var metaEl = document.getElementById('results-meta');
+  var listEl = document.getElementById('results-list');
+
+  metaEl.textContent = '搜索中...';
+  listEl.innerHTML = '';
+
+  var parts = [];
+  if (textQuery) parts.push(textQuery);
+
+  var selectedKeys = Object.keys(selectedTags);
+  if (selectedKeys.length > 0) {
+    var byName = {};
+    selectedKeys.forEach(function(key) {
+      var p = parseTagKey(key);
+      if (!byName[p.name]) byName[p.name] = [];
+      byName[p.name].push(p.value);
+    });
+
+    for (var name in byName) {
+      var values = byName[name];
+      if (values.length === 1) {
+        parts.push(formatTagForSearch(name, values[0]));
+      } else {
+        parts.push('(' + values.map(function(v) { return formatTagForSearch(name, v); }).join(' or ') + ')');
+      }
+    }
+  }
+
+  if (parts.length === 0) {
+    metaEl.textContent = '请输入搜索内容或选择标签';
+    return;
+  }
+
+  var searchString = parts.join(' ');
+
+  try {
+    var notes = await api.runAsyncOnBackendWithManualTransactionHandling(function(searchStr) {
+      return api.searchForNotes(searchStr).map(function(n) {
+        return { noteId: n.noteId, title: n.title, type: n.type, mime: n.mime };
+      });
+    }, [searchString]);
+
+    metaEl.textContent = notes.length + ' 条结果';
+
+    if (notes.length === 0) {
+      listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>没有找到匹配的笔记</p></div>';
+    } else {
+      for (var i = 0; i < notes.length; i++) {
+        var n = notes[i];
+        var item = document.createElement('div');
+        item.className = 'note-item';
+        (function(id) {
+          item.addEventListener('click', function() { api.activateNote(id); });
+        })(n.noteId);
+
+        var icon = document.createElement('span');
+        icon.className = 'note-icon';
+        icon.textContent = getIcon(n.type, n.mime);
+
+        var title = document.createElement('span');
+        title.className = 'note-title';
+        title.textContent = n.title;
+
+        item.appendChild(icon);
+        item.appendChild(title);
+        listEl.appendChild(item);
+      }
+    }
+
+    var selectedArray = [];
+    selectedKeys.forEach(function(key) { selectedArray.push(parseTagKey(key)); });
+    saveHistory(selectedArray);
+  } catch (e) {
+    metaEl.textContent = '搜索失败';
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><p>' + e.message + '</p></div>';
+    console.error('Search failed', e);
+  }
+}
+
+function init() {
+  loadHistory();
+  loadAllTags().then(function() { renderTags(''); });
+
+  document.getElementById('search-btn').addEventListener('click', performSearch);
+
+  document.getElementById('text-search').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') performSearch();
+  });
+
+  document.getElementById('tag-input').addEventListener('input', function() {
+    renderTags(this.value);
+  });
+}
+
+init();
