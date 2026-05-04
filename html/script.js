@@ -77,7 +77,7 @@ function getIcon(type, mime) {
 
 async function loadAllTags() {
   try {
-    allTags = await api.runAsyncOnBackendWithManualTransactionHandling(function() {
+    allTags = await api.runOnBackend(function() {
       var rows = api.sql.getRows(
         "SELECT attr.name, COALESCE(attr.value, '') as value, COUNT(*) as cnt " +
         "FROM attributes attr " +
@@ -249,7 +249,7 @@ async function performSearch() {
   var searchString = parts.join(' ');
 
   try {
-    var notes = await api.runAsyncOnBackendWithManualTransactionHandling(function(searchStr) {
+    var notes = await api.runOnBackend(function(searchStr) {
       return api.searchForNotes(searchStr).map(function(n) {
         return { noteId: n.noteId, title: n.title, type: n.type, mime: n.mime };
       });
