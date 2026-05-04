@@ -504,10 +504,12 @@ function initResize() {
   var resizerEl = null;
   var startX = 0;
   var startWidth = 0;
+  var blockNextClick = false;
 
   document.addEventListener('mousedown', function(e) {
     if (e.target.classList.contains('note-resizer')) {
       isResizing = true;
+      blockNextClick = true;
       resizerEl = e.target;
       startX = e.clientX;
       var tags = resizerEl.nextElementSibling;
@@ -532,6 +534,14 @@ function initResize() {
       resizerEl = null;
     }
   });
+
+  document.addEventListener('click', function(e) {
+    if (blockNextClick) {
+      blockNextClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
 }
 
 function init() {
