@@ -521,7 +521,7 @@ function initResize() {
   document.addEventListener('mousemove', function(e) {
     if (!isResizing) return;
     var diff = e.clientX - startX;
-    var newWidth = startWidth + diff;
+    var newWidth = startWidth - diff;
     if (newWidth < 60) newWidth = 60;
     if (newWidth > 500) newWidth = 500;
     var tags = resizerEl.nextElementSibling;
