@@ -306,6 +306,13 @@ async function performSearch() {
             var tagEl = document.createElement('span');
             tagEl.className = 'note-tag';
             tagEl.textContent = formatTagDisplay(t.name, t.value);
+            tagEl.style.cursor = 'pointer';
+            (function(tn, tv) {
+              tagEl.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleTag(tn, tv);
+              });
+            })(t.name, t.value);
             tagsEl.appendChild(tagEl);
           });
           item.appendChild(tagsEl);
