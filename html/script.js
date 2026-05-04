@@ -431,9 +431,14 @@ async function performSearch(page) {
         var title = document.createElement('span');
         title.className = 'note-title';
         title.textContent = n.title;
+        title.title = n.title;
 
         item.appendChild(icon);
         item.appendChild(title);
+
+        var resizer = document.createElement('span');
+        resizer.className = 'note-resizer';
+        item.appendChild(resizer);
 
         if (n.tags && n.tags.length > 0) {
           var tagsEl = document.createElement('span');
@@ -451,6 +456,32 @@ async function performSearch(page) {
             })(t.name, t.value);
             tagsEl.appendChild(tagEl);
           });
+
+          (function(el, allTags) {
+            el.addEventListener('mouseenter', function() {
+              var tip = document.createElement('div');
+              tip.className = 'note-tags-tooltip';
+              allTags.forEach(function(t) {
+                var row = document.createElement('div');
+                row.className = 'tooltip-tag-row';
+                row.textContent = formatTagDisplay(t.name, t.value);
+                row.style.cursor = 'pointer';
+                (function(tn, tv) {
+                  row.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    toggleTag(tn, tv);
+                  });
+                })(t.name, t.value);
+                tip.appendChild(row);
+              });
+              el.appendChild(tip);
+            });
+            el.addEventListener('mouseleave', function() {
+              var tip = el.querySelector('.note-tags-tooltip');
+              if (tip) tip.remove();
+            });
+          })(tagsEl, n.tags);
+
           item.appendChild(tagsEl);
         }
 
@@ -468,6 +499,49 @@ async function performSearch(page) {
   }
 }
 
+function initResize() {
+  var isResizing = false;
+  var resizerEl = null;
+  var startX = 0;
+  var startWidth = 0;
+
+  document.addEventListener('mousedown', function(e) {
+    if (e.target.classList.contains('note-resizer')) {
+      isResizing = true;
+      resizerEl = e.target;
+      startX = e.clientX;
+      var tags = resizerEl.nextElementSibling;
+      startWidth = tags ? tags.offsetWidth : 260;
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('mousemove', function(e) {
+    if (!isResizing) return;
+    var diff = e.clientX - startX;
+    var newWidth = startWidth + diff;
+    if (newWidth < 60) newWidth = 60;
+    if (newWidth > 500) newWidth = 500;
+    document.documentElement.style.setProperty('--tags-width', newWidth + 'px');
+  });
+
+  document.addEventListener('mouseup', function() {
+    if (isResizing) {
+      isResizing = false;
+      var w = document.documentElement.style.getPropertyValue('--tags-width');
+      if (w) {
+        try { localStorage.setItem('tagsWidth', w); } catch (e) {}
+      }
+      resizerEl = null;
+    }
+  });
+
+  var saved = localStorage.getItem('tagsWidth');
+  if (saved) {
+    document.documentElement.style.setProperty('--tags-width', saved);
+  }
+}
+
 function init() {
   loadHistory();
   loadAllTags().then(function() { renderTags(''); });
@@ -481,6 +555,8 @@ function init() {
   document.getElementById('tag-input').addEventListener('input', function() {
     renderTags(this.value);
   });
+
+  initResize();
 }
 
 init();

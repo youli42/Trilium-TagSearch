@@ -201,8 +201,16 @@
     display: flex;
     gap: 4px;
     flex-shrink: 0;
-    max-width: 260px;
+    max-width: var(--tags-width, 260px);
     overflow: hidden;
+    position: relative;
+  }
+
+  #tag-search-app .note-resizer {
+    flex-shrink: 0;
+    width: 4px;
+    cursor: col-resize;
+    user-select: none;
   }
 
   #tag-search-app .note-tag {
@@ -212,6 +220,31 @@
     background: rgba(128,128,128,0.08);
     white-space: nowrap;
     opacity: 0.6;
+  }
+
+  #tag-search-app .note-tags-tooltip {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1000;
+    min-width: 140px;
+    padding: 6px 0;
+    background: rgba(32,32,32,0.95);
+    border: 1px solid rgba(128,128,128,0.25);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    color: #eee;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  #tag-search-app .tooltip-tag-row {
+    padding: 2px 12px;
+    white-space: nowrap;
+  }
+
+  #tag-search-app .tooltip-tag-row:hover {
+    background: rgba(128,128,128,0.15);
   }
 
   #tag-search-app .empty-state {
