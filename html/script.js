@@ -188,6 +188,13 @@ function toggleTag(name, value) {
   performSearch();
 }
 
+function clearSelectedTags() {
+  selectedTags = {};
+  renderSelectedTagsBar();
+  renderTags(document.getElementById('tag-input').value);
+  performSearch();
+}
+
 function renderSelectedTagsBar() {
   var bar = document.getElementById('selected-tags-bar');
   bar.innerHTML = '';
@@ -211,6 +218,13 @@ function renderSelectedTagsBar() {
     tag.appendChild(remove);
     bar.appendChild(tag);
   });
+
+  var clearBtn = document.createElement('span');
+  clearBtn.className = 'selected-tag';
+  clearBtn.textContent = '清空全部';
+  clearBtn.style.cursor = 'pointer';
+  clearBtn.addEventListener('click', clearSelectedTags);
+  bar.appendChild(clearBtn);
 }
 
 async function performSearch() {
