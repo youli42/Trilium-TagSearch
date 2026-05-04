@@ -522,24 +522,16 @@ function initResize() {
     var newWidth = startWidth + diff;
     if (newWidth < 60) newWidth = 60;
     if (newWidth > 500) newWidth = 500;
-    document.documentElement.style.setProperty('--tags-width', newWidth + 'px');
+    var tags = resizerEl.nextElementSibling;
+    if (tags) tags.style.maxWidth = newWidth + 'px';
   });
 
   document.addEventListener('mouseup', function() {
     if (isResizing) {
       isResizing = false;
-      var w = document.documentElement.style.getPropertyValue('--tags-width');
-      if (w) {
-        try { localStorage.setItem('tagsWidth', w); } catch (e) {}
-      }
       resizerEl = null;
     }
   });
-
-  var saved = localStorage.getItem('tagsWidth');
-  if (saved) {
-    document.documentElement.style.setProperty('--tags-width', saved);
-  }
 }
 
 function init() {
