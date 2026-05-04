@@ -311,7 +311,7 @@ async function performSearch(page) {
       select.style.WebkitAppearance = 'none';
       select.style.appearance = 'none';
       select.style.cursor = 'pointer';
-      [25, 50, 100].forEach(function(s) {
+      [25, 50, 100, 150, 200, 300].forEach(function(s) {
         var opt = document.createElement('option');
         opt.value = s;
         opt.textContent = '每页 ' + s;
