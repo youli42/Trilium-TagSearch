@@ -252,7 +252,11 @@ async function performSearch() {
   try {
     var notes = await api.runOnBackend(function(searchStr) {
       return api.searchForNotes(searchStr).map(function(n) {
-        return { noteId: n.noteId, title: n.title, type: n.type, mime: n.mime };
+        var attrs = api.getAttributes(n.noteId);
+        var tags = attrs.filter(function(a) { return a.type === 'label'; }).map(function(a) {
+          return { name: a.name, value: a.value || '' };
+        });
+        return { noteId: n.noteId, title: n.title, type: n.type, mime: n.mime, tags: tags };
       });
     }, [searchString]);
 
@@ -279,6 +283,19 @@ async function performSearch() {
 
         item.appendChild(icon);
         item.appendChild(title);
+
+        if (n.tags && n.tags.length > 0) {
+          var tagsEl = document.createElement('span');
+          tagsEl.className = 'note-tags';
+          n.tags.slice(0, 5).forEach(function(t) {
+            var tagEl = document.createElement('span');
+            tagEl.className = 'note-tag';
+            tagEl.textContent = formatTagDisplay(t.name, t.value);
+            tagsEl.appendChild(tagEl);
+          });
+          item.appendChild(tagsEl);
+        }
+
         listEl.appendChild(item);
       }
     }
