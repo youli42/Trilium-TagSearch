@@ -8,6 +8,7 @@ var pageSize = DEFAULT_PAGE_SIZE;
 
 var allTags = [];
 var selectedTags = {};
+var selectedNames = {};
 var historyTags = [];
 var currentPage = 1;
 
@@ -28,9 +29,9 @@ function formatTagDisplay(name, value) {
 function formatTagForSearch(name, value) {
   if (!value) return '#' + name;
   if (value.indexOf(' ') >= 0 || value.indexOf('"') >= 0 || value.indexOf('(') >= 0 || value.indexOf(')') >= 0) {
-    return '#' + name + '="' + value.replace(/"/g, '\\"') + '"';
+    return '#' + name + ' = "' + value.replace(/"/g, '\\"') + '"';
   }
-  return '#' + name + '=' + value;
+  return '#' + name + ' = ' + value;
 }
 
 function loadHistory() {
@@ -145,22 +146,40 @@ function renderTags(filterText) {
       var chip = document.createElement('button');
       chip.className = 'tag-chip';
       if (selectedTags[t.key]) chip.classList.add('active');
+      if (selectedNames[t.name]) chip.classList.add('name-active');
 
       var ns = document.createElement('span');
       ns.className = 'tag-name';
       ns.textContent = t.name;
-
-      var ss = document.createElement('span');
-      ss.className = 'tag-sep';
-      ss.textContent = t.value ? ':' : '';
-
-      var vs = document.createElement('span');
-      vs.className = 'tag-value';
-      vs.textContent = t.value || '';
+      ns.style.cursor = 'pointer';
+      (function(n) {
+        ns.addEventListener('click', function(e) {
+          e.stopPropagation();
+          toggleName(n);
+        });
+      })(t.name);
 
       chip.appendChild(ns);
-      chip.appendChild(ss);
-      chip.appendChild(vs);
+
+      if (t.value) {
+        var ss = document.createElement('span');
+        ss.className = 'tag-sep';
+        ss.textContent = ':';
+
+        var vs = document.createElement('span');
+        vs.className = 'tag-value';
+        vs.textContent = t.value;
+        vs.style.cursor = 'pointer';
+        (function(n, v) {
+          vs.addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleTag(n, v);
+          });
+        })(t.name, t.value);
+
+        chip.appendChild(ss);
+        chip.appendChild(vs);
+      }
 
       if (t.count > 0) {
         var cs = document.createElement('span');
@@ -168,10 +187,6 @@ function renderTags(filterText) {
         cs.textContent = t.count;
         chip.appendChild(cs);
       }
-
-      (function(n, v) {
-        chip.addEventListener('click', function() { toggleTag(n, v); });
-      })(t.name, t.value);
 
       row.appendChild(chip);
     }
@@ -191,8 +206,20 @@ function toggleTag(name, value) {
   performSearch();
 }
 
+function toggleName(name) {
+  if (selectedNames[name]) {
+    delete selectedNames[name];
+  } else {
+    selectedNames[name] = true;
+  }
+  renderSelectedTagsBar();
+  renderTags(document.getElementById('tag-input').value);
+  performSearch();
+}
+
 function clearSelectedTags() {
   selectedTags = {};
+  selectedNames = {};
   renderSelectedTagsBar();
   renderTags(document.getElementById('tag-input').value);
   performSearch();
@@ -201,10 +228,28 @@ function clearSelectedTags() {
 function renderSelectedTagsBar() {
   var bar = document.getElementById('selected-tags-bar');
   bar.innerHTML = '';
-  var keys = Object.keys(selectedTags);
-  if (keys.length === 0) return;
 
-  keys.forEach(function(key) {
+  var nameKeys = Object.keys(selectedNames);
+  var valueKeys = Object.keys(selectedTags);
+  if (nameKeys.length === 0 && valueKeys.length === 0) return;
+
+  nameKeys.forEach(function(name) {
+    var tag = document.createElement('span');
+    tag.className = 'selected-tag';
+    tag.style.borderColor = 'rgba(100,200,100,0.5)';
+    tag.appendChild(document.createTextNode('#' + name + ' *'));
+    var remove = document.createElement('span');
+    remove.className = 'remove-tag';
+    remove.textContent = '✕';
+    remove.addEventListener('click', function(e) {
+      e.stopPropagation();
+      toggleName(name);
+    });
+    tag.appendChild(remove);
+    bar.appendChild(tag);
+  });
+
+  valueKeys.forEach(function(key) {
     var p = parseTagKey(key);
     var tag = document.createElement('span');
     tag.className = 'selected-tag';
@@ -247,11 +292,18 @@ async function performSearch(page) {
   var parts = [];
   if (textQuery) parts.push(textQuery);
 
-  var selectedKeys = Object.keys(selectedTags);
-  if (selectedKeys.length > 0) {
+  var nameKeys = Object.keys(selectedNames);
+  var valueKeys = Object.keys(selectedTags);
+
+  nameKeys.forEach(function(name) {
+    parts.push('#' + name);
+  });
+
+  if (valueKeys.length > 0) {
     var byName = {};
-    selectedKeys.forEach(function(key) {
+    valueKeys.forEach(function(key) {
       var p = parseTagKey(key);
+      if (selectedNames[p.name]) return;
       if (!byName[p.name]) byName[p.name] = [];
       byName[p.name].push(p.value);
     });
@@ -407,7 +459,7 @@ async function performSearch(page) {
     }
 
     var selectedArray = [];
-    selectedKeys.forEach(function(key) { selectedArray.push(parseTagKey(key)); });
+    valueKeys.forEach(function(key) { selectedArray.push(parseTagKey(key)); });
     saveHistory(selectedArray);
   } catch (e) {
     metaEl.textContent = '搜索失败';
