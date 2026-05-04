@@ -28,7 +28,7 @@ function formatTagDisplay(name, value) {
 
 function formatTagForSearch(name, value) {
   if (!value) return '#' + name;
-  if (value.indexOf(' ') >= 0 || value.indexOf('"') >= 0 || value.indexOf('(') >= 0 || value.indexOf(')') >= 0) {
+  if (value.indexOf(' ') >= 0 || value.indexOf('"') >= 0 || value.indexOf('(') >= 0 || value.indexOf(')') >= 0 || value.indexOf('#') >= 0) {
     return '#' + name + ' = "' + value.replace(/"/g, '\\"') + '"';
   }
   return '#' + name + ' = ' + value;
