@@ -1,0 +1,286 @@
+<style>
+  #tag-search-app {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 8px 0;
+    color: var(--main-text-color);
+  }
+
+  #tag-search-app .search-bar {
+    display: flex;
+    gap: 8px;
+    padding: 0 4px;
+    margin-bottom: 12px;
+  }
+
+  #tag-search-app .search-bar input[type="text"] {
+    flex: 1;
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 1px solid rgba(128,128,128,0.25);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #tag-search-app .search-bar input[type="text"]:focus {
+    border-color: rgba(128,128,128,0.5);
+  }
+
+  #tag-search-app .search-bar button {
+    font-size: 13px;
+    padding: 8px 18px;
+    border: 1px solid rgba(128,128,128,0.2);
+    border-radius: 6px;
+    background: rgba(128,128,128,0.08);
+    color: inherit;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+
+  #tag-search-app .search-bar button:hover {
+    background: rgba(128,128,128,0.18);
+  }
+
+  #tag-search-app .tag-input-area {
+    padding: 0 4px;
+    margin-bottom: 10px;
+  }
+
+  #tag-search-app .tag-input-area input {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 13px;
+    padding: 6px 10px;
+    border: 1px solid rgba(128,128,128,0.2);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #tag-search-app .tag-input-area input:focus {
+    border-color: rgba(128,128,128,0.45);
+  }
+
+  #tag-search-app .tag-section-label {
+    font-size: 12px;
+    opacity: 0.5;
+    margin: 8px 4px 6px;
+    font-weight: 500;
+  }
+
+  #tag-search-app .tag-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+    min-height: 20px;
+  }
+
+  #tag-search-app .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 4px;
+  }
+
+  #tag-search-app .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border: 1px solid rgba(128,128,128,0.18);
+    border-radius: 14px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.12s;
+    opacity: 0.7;
+    user-select: none;
+  }
+
+  #tag-search-app .tag-chip:hover {
+    opacity: 1;
+    background: rgba(128,128,128,0.08);
+    border-color: rgba(128,128,128,0.3);
+  }
+
+  #tag-search-app .tag-chip.active {
+    opacity: 1;
+    background: rgba(128,128,128,0.14);
+    border-color: rgba(128,128,128,0.45);
+  }
+
+  #tag-search-app .tag-chip .tag-count {
+    font-size: 10px;
+    opacity: 0.5;
+    margin-left: 2px;
+  }
+
+  #tag-search-app .tag-chip .tag-name {
+    font-weight: 500;
+  }
+
+  #tag-search-app .tag-chip .tag-value {
+    opacity: 0.75;
+  }
+
+  #tag-search-app .tag-chip .tag-sep {
+    opacity: 0.3;
+  }
+
+  #tag-search-app .empty-tags {
+    font-size: 13px;
+    opacity: 0.4;
+    padding: 8px 4px;
+  }
+
+  #tag-search-app .results-meta {
+    font-size: 13px;
+    opacity: 0.5;
+    padding: 6px 4px 8px;
+    border-top: 1px solid rgba(128,128,128,0.1);
+    margin-top: 4px;
+  }
+
+  #tag-search-app .results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  #tag-search-app .note-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    gap: 12px;
+    border-radius: 6px;
+    margin: 1px 0;
+    transition: background 0.12s;
+    cursor: pointer;
+  }
+
+  #tag-search-app .note-item:hover {
+    background: rgba(128,128,128,0.06);
+  }
+
+  #tag-search-app .note-icon {
+    font-size: 15px;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  #tag-search-app .note-title {
+    font-size: 14px;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #tag-search-app .note-tags {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    max-width: 260px;
+    overflow: hidden;
+  }
+
+  #tag-search-app .note-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: rgba(128,128,128,0.08);
+    white-space: nowrap;
+    opacity: 0.6;
+  }
+
+  #tag-search-app .empty-state {
+    text-align: center;
+    padding: 40px 24px;
+    opacity: 0.35;
+  }
+
+  #tag-search-app .empty-state .empty-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+
+  #tag-search-app .empty-state p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  #tag-search-app .selected-tags-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 4px;
+    margin-bottom: 4px;
+    min-height: 24px;
+  }
+
+  #tag-search-app .selected-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: rgba(128,128,128,0.12);
+    border: 1px solid rgba(128,128,128,0.25);
+  }
+
+  #tag-search-app .selected-tag .remove-tag {
+    cursor: pointer;
+    opacity: 0.5;
+    font-size: 13px;
+    line-height: 1;
+    margin-left: 2px;
+  }
+
+  #tag-search-app .selected-tag .remove-tag:hover {
+    opacity: 1;
+  }
+
+  #tag-search-app .loading-tags {
+    font-size: 13px;
+    opacity: 0.4;
+    padding: 20px 4px;
+  }
+</style>
+
+<div id="tag-search-app">
+  <div class="search-bar">
+    <input type="text" id="text-search" placeholder="搜索标题或内容..." spellcheck="false">
+    <button id="search-btn">搜索</button>
+  </div>
+
+  <div class="tag-input-area">
+    <input type="text" id="tag-input" placeholder="输入标签名筛选..." spellcheck="false">
+  </div>
+
+  <div id="selected-tags-bar" class="selected-tags-bar"></div>
+
+  <div id="tag-section-label" class="tag-section-label">热门标签</div>
+  <div id="tag-rows" class="tag-rows">
+    <div class="loading-tags">加载标签中...</div>
+  </div>
+
+  <div class="results-meta" id="results-meta"></div>
+  <div id="results-list" class="results-list"></div>
+</div>
