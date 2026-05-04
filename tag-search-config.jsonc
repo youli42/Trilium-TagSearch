@@ -3,7 +3,8 @@
   "display": {
     "rows": 2,           // 标签显示行数
     "tagsPerRow": 10,    // 每行最多标签数
-    "showCount": true    // 是否显示标签使用次数
+    "showCount": true,    // 是否显示标签使用次数
+    "maxTagsPerNote": 5   // 每个结果笔记最多显示的标签数
   },
   "search": {
     "scope": "all",      // 搜索范围: "all" 或 "subtree:noteId"

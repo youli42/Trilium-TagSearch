@@ -2,6 +2,7 @@ var ROWS = 2;
 var TAGS_PER_ROW = 10;
 var HISTORY_KEY = 'tagSearchHistory_v2';
 var MAX_HISTORY = 20;
+var MAX_TAGS_PER_NOTE = 5;
 
 var allTags = [];
 var selectedTags = {};
@@ -252,7 +253,7 @@ async function performSearch() {
   try {
     var notes = await api.runOnBackend(function(searchStr) {
       return api.searchForNotes(searchStr).map(function(n) {
-        var attrs = api.getAttributes(n.noteId);
+        var attrs = n.getAttributes();
         var tags = attrs.filter(function(a) { return a.type === 'label'; }).map(function(a) {
           return { name: a.name, value: a.value || '' };
         });
@@ -287,7 +288,7 @@ async function performSearch() {
         if (n.tags && n.tags.length > 0) {
           var tagsEl = document.createElement('span');
           tagsEl.className = 'note-tags';
-          n.tags.slice(0, 5).forEach(function(t) {
+          n.tags.slice(0, MAX_TAGS_PER_NOTE).forEach(function(t) {
             var tagEl = document.createElement('span');
             tagEl.className = 'note-tag';
             tagEl.textContent = formatTagDisplay(t.name, t.value);
