@@ -184,6 +184,7 @@ function toggleTag(name, value) {
   }
   renderSelectedTagsBar();
   renderTags(document.getElementById('tag-input').value);
+  performSearch();
 }
 
 function renderSelectedTagsBar() {
