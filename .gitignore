@@ -1,0 +1,3 @@
+node_modules/
+*.log
+tag-search-history.json

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "triliumnext": {
+      "type": "local",
+      "command": [
+        "node",
+        "{file:~/env/.trilium-mcp-path}"
+      ],
+      "enabled": true,
+      "environment": {
+        "TRILIUM_URL": "http://localhost:37840",
+        "TRILIUM_TOKEN": "{file:~/env/.trilium-token}"
+      }
+    }
+  },
+  // 读工具直接允许，写/删工具需要询问
+  "permission": {
+    "triliumnext_*": "ask",
+    "triliumnext_get_*": "allow",
+    "triliumnext_search_*": "allow"
+  }
+}
