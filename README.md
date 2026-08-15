@@ -1,3 +1,5 @@
+
+
 # Tag Search
 
 Trilium 标签搜索插件。在笔记上方显示热门标签列表，点击即可按标签筛选笔记，支持全文搜索、标签值搜索、分页、搜索历史等功能。
@@ -6,7 +8,7 @@ Trilium 标签搜索插件。在笔记上方显示热门标签列表，点击即
 
 ## 安装
 
-1. 从 [GitHub Releases](https://github.com/your-username/tag-search/releases) 下载最新版本的 `tag-search.zip`
+1. 从 [GitHub Releases](https://github.com/youli42/Trilium-TagSearch/releases) 下载最新版本的 `tag-search.zip`
 2. 打开 Trilium 设置 → 高级 → 关闭**安全导入**（Enable safe import）
 3. 菜单栏 → 导入 → 选择下载的 `tag-search.zip` → 确认导入
 4. 导入完成后可重新开启安全导入
